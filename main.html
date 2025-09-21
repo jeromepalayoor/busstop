@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Random Bus Stop</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    body{margin:0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;background:#f9f9f9}
+    h2{margin:15px 0;font-size:1.5em;text-align:center}
+    #map{width:95%;max-width:800px;height:60vh;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.2);margin:10px 0}
+    button{padding:10px 18px;font-size:16px;border:none;border-radius:8px;background:#007bff;color:white;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);margin-bottom:10px}
+    button:active{background:#0056b3}
+    @media(max-width:480px){#map{height:50vh}h2{font-size:1.2em}button{width:90%;font-size:14px}}
+  </style>
+</head>
+<body>
+  <h2>Random Bus Stop</h2>
+  <button onclick="pickRandom()">Pick Random Stop</button>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map=L.map('map').setView([1.3521,103.8198],12)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)
+    var stops=[],marker
+    async function loadCSV(){let r=await fetch("stops.csv"),t=await r.text(),rows=t.trim().split("\n").slice(1);stops=rows.map(l=>{let[d,la,ln]=l.split(",");return{details:d.trim(),lat:parseFloat(la),lng:parseFloat(ln)}});pickRandom()}
+    function pickRandom(){if(!stops.length)return;let s=stops[Math.floor(Math.random()*stops.length)];if(marker)map.removeLayer(marker);marker=L.marker([s.lat,s.lng]).addTo(map).bindPopup("<b>"+s.details+"</b><br>"+s.lat+", "+s.lng).openPopup();map.setView([s.lat,s.lng],15)}
+    loadCSV()
+  </script>
+</body>
+</html>
